@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "coverage": "hardhat coverage",
+    "gas": "hardhat run scripts/gas.js",
+    "workflow": "hardhat run scripts/workflow.js"
   },
   "keywords": [],
   "author": "",

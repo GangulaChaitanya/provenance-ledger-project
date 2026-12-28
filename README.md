@@ -1,25 +1,45 @@
 # Research Data Provenance Ledger
 
-Requires Node 20+. Never commit `.env`. Use new test-only wallets.
+Requires Node 20+. Use test-only Sepolia wallets. Never commit `.env`.
 
-    npm ci --legacy-peer-deps
-    npx hardhat test
-    npx hardhat coverage
-    npx hardhat run scripts/gas.js
-    npx hardhat run scripts/workflow.js          # local rehearsal
+## Setup
+```bash
+npm ci --legacy-peer-deps
+cp .env.example .env
+```
+Fill `.env` locally. It is excluded by Git. Set `ADMIN_KEY` to the existing deployer's key for the recorded deployment, and use four other distinct test-only wallets for the operational roles. Keep all private keys only in your local `.env`.
 
-Sepolia: copy `.env.example` to `.env`, fill it, and fund all five wallets with test ETH.
+## Local checks
+```bash
+npx hardhat compile
+npx hardhat test
+npx hardhat coverage
+npx hardhat run scripts/gas.js
+npx hardhat run scripts/workflow.js
+```
 
-    npx hardhat run scripts/deploy.js --network sepolia
-    npx hardhat verify --network sepolia <address> 3600 <adminAddress>
-    npx hardhat run scripts/workflow.js --network sepolia
+## Existing Sepolia deployment
+`evidence/deployment-sepolia.json` records the reported deployed address only.
+It does not certify that the workflow transactions have been executed on Sepolia.
 
-Results are written to `evidence/`.
+After confirming the five distinct test-only wallets are configured and funded with Sepolia ETH,
+and after confirming source/ABI compatibility with the deployed contract, run:
+```bash
+npx hardhat run scripts/workflow.js --network sepolia
+```
 
-Static analysis (Slither 0.11.3):
+To verify the existing no-argument deployment (only if compiler settings and source
+match the deployed bytecode):
+```bash
+npx hardhat verify --network sepolia 0x391fC2CB2e88536850867369E8Dc4D4a46d382E4
+```
 
-    slither contracts/ResearchDataProvenance.sol --filter-paths node_modules \
-      --solc-remaps "@openzeppelin=$PWD/node_modules/@openzeppelin"
+## Structure
+- `contracts/ResearchDataProvenance.sol`: no-argument-constructor source reconstruction.
+- `contracts/ProvenanceUnpacked.sol`: gas baseline only.
+- `test/provenance.test.js`: Hardhat suite, including the T7 steward-revocation test.
+- `scripts/`: deployment, gas and workflow scripts.
+- `client/errors.js`: client-side revert explanations.
+- `evidence/`: deployment record and generated execution evidence.
 
-`contracts/ProvenanceUnpacked.sol` is a gas baseline only.
-External code: OpenZeppelin Contracts 5.3.0 (MIT), Hardhat 2.28.0.
+External library: OpenZeppelin Contracts 5.3.0 (MIT).

@@ -8,7 +8,7 @@ const S = { None: 0, Submitted: 1, Active: 2, Rejected: 3, Revoked: 4, Archived:
 
 async function deploy() {
   const [admin, res, res2, stew, con, aud, out] = await ethers.getSigners();
-  const c = await (await ethers.getContractFactory("ResearchDataProvenance")).deploy(0, admin.address);
+  const c = await (await ethers.getContractFactory("ResearchDataProvenance")).deploy();
   for (const [r, a] of [["RESEARCHER", res], ["RESEARCHER", res2], ["STEWARD", stew], ["CONSUMER", con], ["AUDITOR", aud]])
     await c.grantRole(await c[`${r}_ROLE`](), a.address);
   const expiry = (await time.latest()) + 86400;
@@ -120,6 +120,13 @@ describe("Threat model", () => {
     const x = await submitted();
     await x.c.grantRole(await x.c.STEWARD_ROLE(), x.res.address);
     await expect(x.c.connect(x.res).approveDataset(1, h("v1"))).to.be.revertedWithCustomError(x.c, "NotAuthorised");
+  });
+  it("T7: a steward can revoke consent without the dataset owner", async () => {
+    const { c, stew, res } = await active();
+    expect(stew.address).not.to.equal(res.address);
+    await expect(c.connect(stew).revokeConsent(1))
+      .to.emit(c, "ConsentRevoked").withArgs(1, stew.address);
+    expect(await state(c)).to.equal(S.Revoked);
   });
   it("T6 partial: a compromised admin can still grant itself roles", async () => {
     const { c, admin } = await submitted();
