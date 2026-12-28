@@ -7,7 +7,7 @@ Requires Node 20+. Use test-only Sepolia wallets. Never commit `.env`.
 npm ci --legacy-peer-deps
 cp .env.example .env
 ```
-Fill `.env` locally. It is excluded by Git.
+Fill `.env` locally. It is excluded by Git. Set `ADMIN_KEY` to the existing deployer's key for the recorded deployment, and use four other distinct test-only wallets for the operational roles. Keep all private keys only in your local `.env`.
 
 ## Local checks
 ```bash
@@ -22,7 +22,7 @@ npx hardhat run scripts/workflow.js
 `evidence/deployment-sepolia.json` records the reported deployed address only.
 It does not certify that the workflow transactions have been executed on Sepolia.
 
-After confirming the test-only wallets are configured and funded with Sepolia ETH,
+After confirming the five distinct test-only wallets are configured and funded with Sepolia ETH,
 and after confirming source/ABI compatibility with the deployed contract, run:
 ```bash
 npx hardhat run scripts/workflow.js --network sepolia
