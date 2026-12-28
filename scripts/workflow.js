@@ -7,7 +7,7 @@ async function main() {
   const [admin, res, stew, con, aud] = await ethers.getSigners();
   let address;
   if (network.name === "hardhat") {
-    const c = await (await ethers.getContractFactory("ResearchDataProvenance")).deploy(0, admin.address);
+    const c = await (await ethers.getContractFactory("ResearchDataProvenance")).deploy();
     address = await c.getAddress();
   } else {
     address = JSON.parse(fs.readFileSync(`evidence/deployment-${network.name}.json`)).address;
@@ -48,7 +48,7 @@ async function main() {
   await ok("amendDataset", "Researcher", res, "amendDataset", id, h("demo-v2"));
   await ok("approveDataset v2", "Steward", stew, "approveDataset", id, h("demo-v2"));
   await ok("requestAccess v2", "Consumer", con, "requestAccess", id, h("demo-purpose"));
-  await ok("revokeConsent", "Researcher", res, "revokeConsent", id);
+  await ok("revokeConsent", "Steward (T7)", stew, "revokeConsent", id);
   await fail("requestAccess after revocation", "Consumer", con, "requestAccess", id, h("demo-purpose"));
   await fail("approveDataset by non-steward", "Researcher", res, "approveDataset", id, h("demo-v2"));
   await ok("archiveDataset", "Steward", stew, "archiveDataset", id);

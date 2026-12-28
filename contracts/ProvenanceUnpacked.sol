@@ -70,10 +70,8 @@ contract ProvenanceUnpacked is AccessControlDefaultAdminRules, Pausable {
     /// @notice The digest under review is not the current one.
     error HashMismatch(bytes32 current);
 
-    /// @notice Deploys the ledger.
-    /// @param adminDelay Seconds that must pass before an admin transfer can be accepted.
-    /// @param initialAdmin Holder of the default admin role.
-    constructor(uint48 adminDelay, address initialAdmin) AccessControlDefaultAdminRules(adminDelay, initialAdmin) {}
+    /// @notice Deploys the gas-baseline ledger with the deployer as administrator.
+    constructor() AccessControlDefaultAdminRules(0, msg.sender) {}
 
     /// @notice Stops all workflow writes except consent revocation.
     function pause() external onlyRole(DEFAULT_ADMIN_ROLE) { _pause(); }

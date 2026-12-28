@@ -2,7 +2,7 @@ const { ethers } = require("hardhat");
 const { time } = require("@nomicfoundation/hardhat-network-helpers");
 async function run(name) {
   const [admin, res, stew, con, aud] = await ethers.getSigners();
-  const c = await (await ethers.getContractFactory(name)).deploy(0, admin.address);
+  const c = await (await ethers.getContractFactory(name)).deploy();
   const out = { deploy: (await c.deploymentTransaction().wait()).gasUsed };
   const gas = async (k, p) => { out[k] = (await (await p).wait()).gasUsed; };
   await gas("grantRole", c.grantRole(await c.RESEARCHER_ROLE(), res.address));
